@@ -18,7 +18,6 @@ import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiDirectory;
 import com.intellij.psi.PsiElement;
-import org.apache.commons.collections.MapUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -50,7 +49,7 @@ public class AmpDocerSaviorAction extends AbstractBatchDocerSavior {
     protected String runLoop0(PsiClass psiClass0, Project project, CommentInfo commentInfo, String moduleName, String fileName, String fullFileName, Map<String, Object> otherMap) throws Throwable {
         // 将数据格式化成 yaml
         Map<String, Object> apis = javaToAmpSavior.generateAmpScheme(psiClass0, project);
-        if (MapUtils.isEmpty(apis)) {
+        if (apis == null || apis.isEmpty()) {
             return null;
         }
         // 将 apis 收集起来
@@ -70,7 +69,7 @@ public class AmpDocerSaviorAction extends AbstractBatchDocerSavior {
     protected void runLoopAfter(Project project, ProgressIndicator indicator, AtomicBoolean hasCancelAtomic, Set<PsiClass> finalPsiClassList, String docRootDirPath, Map<String, Object> otherMap) throws Throwable {
         Map<String, Object> allApis = (Map<String, Object>) otherMap.get("apis");
         String yaml = generateYaml(allApis);
-        if (MapUtils.isEmpty(allApis)) {
+        if (allApis == null || allApis.isEmpty()) {
             return;
         }
 

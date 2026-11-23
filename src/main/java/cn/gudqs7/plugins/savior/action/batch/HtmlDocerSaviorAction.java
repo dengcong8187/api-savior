@@ -12,7 +12,6 @@ import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiClass;
 import lombok.Data;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
@@ -59,7 +58,7 @@ public class HtmlDocerSaviorAction extends AbstractBatchDocerSavior {
     @Override
     protected void runLoopAfter(Project project, ProgressIndicator indicator, AtomicBoolean hasCancelAtomic, Set<PsiClass> finalPsiClassList, String docRootDirPath, Map<String, Object> otherMap) throws Throwable {
         List<CategoryItem> categoryItemList = (List<CategoryItem>) otherMap.computeIfAbsent("categoryItemList", k -> new ArrayList<>());
-        if (CollectionUtils.isNotEmpty(categoryItemList)) {
+        if (categoryItemList != null && !categoryItemList.isEmpty()) {
             List<Module> moduleList = new ArrayList<>();
             Map<String, List<CategoryItem>> moduleMap = categoryItemList.stream().collect(Collectors.groupingBy(CategoryItem::getModuleName));
             for (Map.Entry<String, List<CategoryItem>> entry : moduleMap.entrySet()) {

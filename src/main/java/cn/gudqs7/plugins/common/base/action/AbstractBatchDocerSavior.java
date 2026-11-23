@@ -25,7 +25,6 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.*;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -121,7 +120,7 @@ public abstract class AbstractBatchDocerSavior extends AbstractAction {
             }
         }
         psiClassList = getPsiClassList(e, project, psiDirectory, psiClassList);
-        if (!CollectionUtils.isEmpty(psiClassList)) {
+        if (psiClassList != null && !psiClassList.isEmpty()) {
             PsiClass firstClass = new ArrayList<>(psiClassList).get(0);
             initConfig(e, project, psiElement, firstClass.getContainingFile().getVirtualFile());
             final Set<PsiClass> finalPsiClassList = psiClassList;
@@ -509,7 +508,7 @@ public abstract class AbstractBatchDocerSavior extends AbstractAction {
      * @return 过滤后的集合
      */
     protected Set<PsiClass> filterPsiClassList(Set<PsiClass> psiClassList, Project project) {
-        if (CollectionUtils.isEmpty(psiClassList)) {
+        if (psiClassList == null || psiClassList.isEmpty()) {
             return psiClassList;
         }
         psiClassList.removeIf(next -> !isNeedDealPsiClass(next, project));

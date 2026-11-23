@@ -15,7 +15,6 @@ import cn.gudqs7.plugins.savior.theme.ThemeHelper;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiClass;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -101,7 +100,7 @@ public class PostmanDocerSaviorAction extends AbstractBatchDocerSavior {
         for (Map.Entry<String, List<Map<String, Object>>> entry : itemListMap0.entrySet()) {
             String key = entry.getKey();
             List<Map<String, Object>> list = entry.getValue();
-            if (!CollectionUtils.isEmpty(list)) {
+            if (list != null && !list.isEmpty()) {
                 Map<String, Object> item = new LinkedHashMap<>(4);
                 item.put("name", key);
                 item.put("item", list);

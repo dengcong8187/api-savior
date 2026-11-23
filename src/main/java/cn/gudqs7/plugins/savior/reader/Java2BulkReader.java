@@ -8,6 +8,7 @@ import cn.gudqs7.plugins.common.pojo.ReadOnlyMap;
 import cn.gudqs7.plugins.common.pojo.resolver.CommentInfo;
 import cn.gudqs7.plugins.common.pojo.resolver.StructureAndCommentInfo;
 import cn.gudqs7.plugins.common.util.PluginSettingHelper;
+import cn.gudqs7.plugins.common.util.StringTool;
 import cn.gudqs7.plugins.savior.pojo.PostmanKvInfo;
 import cn.gudqs7.plugins.savior.theme.Theme;
 import org.apache.commons.lang3.StringUtils;
@@ -90,7 +91,7 @@ public class Java2BulkReader extends AbstractJsonReader<List<PostmanKvInfo>> {
                 String example = FINAL_DEFAULT_OBJECT_EXAMPLE;
                 boolean required = false;
                 if (commentInfo != null) {
-                    desc = commentInfo.getValue(desc);
+                    desc = StringTool.removeMd(commentInfo.getValue(desc));
                     desc = desc.replaceAll(CommonConst.BREAK_LINE, "\n");
                     Object exampleVal = getBaseExampleVal(structureAndCommentInfo);
                     if (exampleVal != null) {

@@ -5,6 +5,7 @@ import cn.gudqs7.plugins.common.enums.MoreCommentTagEnum;
 import cn.gudqs7.plugins.common.enums.PluginSettingEnum;
 import cn.gudqs7.plugins.common.pojo.resolver.CommentInfo;
 import cn.gudqs7.plugins.common.util.PluginSettingHelper;
+import cn.gudqs7.plugins.common.util.StringTool;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiType;
 import groovy.lang.GroovyShell;
@@ -325,7 +326,7 @@ public class BaseTypeUtil {
     }
 
     private static String randomString(CommentInfo commentInfo) {
-        String fieldDesc = commentInfo.getValue("");
+        String fieldDesc = StringTool.removeMd(commentInfo.getValue(""));
         Boolean random = commentInfo.getSingleBool(MoreCommentTagEnum.EXAMPLE_RANDOM.getTag(), false);
         Boolean guid = commentInfo.getSingleBool(MoreCommentTagEnum.EXAMPLE_GUID.getTag(), false);
         if (guid) {

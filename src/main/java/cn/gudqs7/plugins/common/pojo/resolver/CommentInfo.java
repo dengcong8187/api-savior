@@ -6,7 +6,6 @@ import cn.gudqs7.plugins.common.resolver.comment.AnnotationHolder;
 import cn.gudqs7.plugins.common.util.structure.BaseTypeParseUtil;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -131,7 +130,7 @@ public class CommentInfo extends RequestMapping {
     public List<String> getSplitData(String tagKey, String splitRegex) {
         List<String> splitDataArray = new ArrayList<>();
         List<String> list = otherTagMap.get(tagKey);
-        if (CollectionUtils.isNotEmpty(list)) {
+        if (list != null && !list.isEmpty()) {
             for (String item : list) {
                 String[] itemArray = item.split(splitRegex);
                 for (String item0 : itemArray) {
@@ -146,7 +145,7 @@ public class CommentInfo extends RequestMapping {
 
     public Boolean getSingleBool(String tagKey, Boolean defaultVal) {
         List<String> list = otherTagMap.get(tagKey);
-        if (CollectionUtils.isNotEmpty(list)) {
+        if (list != null && !list.isEmpty()) {
             String tagVal = list.get(0);
             return getBooleanVal(tagVal);
         }
@@ -155,7 +154,7 @@ public class CommentInfo extends RequestMapping {
 
     public String getSingleStr(String tagKey, String defaultVal) {
         List<String> list = otherTagMap.get(tagKey);
-        if (CollectionUtils.isNotEmpty(list)) {
+        if (list != null && !list.isEmpty()) {
             return list.get(0);
         }
         return defaultVal;

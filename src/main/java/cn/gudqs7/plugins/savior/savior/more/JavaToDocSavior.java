@@ -1,5 +1,6 @@
 package cn.gudqs7.plugins.savior.savior.more;
 
+import cn.gudqs7.plugins.common.consts.CommonConst;
 import cn.gudqs7.plugins.common.consts.MapKeyConstant;
 import cn.gudqs7.plugins.common.pojo.resolver.CommentInfo;
 import cn.gudqs7.plugins.common.pojo.resolver.ResponseCodeInfo;
@@ -102,11 +103,20 @@ public class JavaToDocSavior extends AbstractSavior<Map<String, Object>> {
         String methodName = publicMethod.getName();
         String interfaceName = commentInfo.getValue(methodName);
         String notes = commentInfo.getNotes("");
+        // 注释首行作标题, 其余正文行归入标题下方的说明
+        int indexOfBreakLine = interfaceName.indexOf(CommonConst.BREAK_LINE);
+        if (indexOfBreakLine > 0) {
+            String brief = interfaceName.substring(indexOfBreakLine + CommonConst.BREAK_LINE.length()).trim();
+            interfaceName = interfaceName.substring(0, indexOfBreakLine).trim();
+            if (StringUtils.isNotBlank(brief)) {
+                notes = StringUtils.isBlank(notes) ? brief : brief + CommonConst.BREAK_LINE + notes;
+            }
+        }
         List<ResponseCodeInfo> responseCodeInfoList = commentInfo.getResponseCodeInfoList();
 
         Map<String, Object> data = new HashMap<>(16);
         data.put("interfaceName", StringTool.replaceMd(interfaceName));
-        data.put("interfaceNotes", notes);
+        data.put("interfaceNotes", StringTool.replaceMd(notes));
         data.put("qualifiedMethodName", interfaceClassName + "#" + methodName);
         data.put("url", url);
         data.put("method", method);

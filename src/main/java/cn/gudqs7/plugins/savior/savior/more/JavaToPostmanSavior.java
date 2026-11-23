@@ -7,6 +7,7 @@ import cn.gudqs7.plugins.common.pojo.resolver.RequestMapping;
 import cn.gudqs7.plugins.common.pojo.resolver.StructureAndCommentInfo;
 import cn.gudqs7.plugins.common.resolver.comment.AnnotationHolder;
 import cn.gudqs7.plugins.common.util.JsonUtil;
+import cn.gudqs7.plugins.common.util.StringTool;
 import cn.gudqs7.plugins.common.util.file.FreeMarkerUtil;
 import cn.gudqs7.plugins.savior.pojo.PostmanKvInfo;
 import cn.gudqs7.plugins.savior.reader.Java2BulkReader;
@@ -16,7 +17,6 @@ import cn.gudqs7.plugins.savior.util.RestfulUtil;
 import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiMethod;
-import org.apache.commons.collections.CollectionUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -94,7 +94,7 @@ public class JavaToPostmanSavior extends AbstractSavior<Map<String, Object>> {
         String url = commentInfo.getUrl("");
         String contentType = commentInfo.getContentType(theme.getDefaultContentType());
         String methodName = publicMethod.getName();
-        String interfaceName = commentInfo.getValue(methodName);
+        String interfaceName = StringTool.removeMd(commentInfo.getValue(methodName));
         Boolean noResponse = commentInfo.getSingleBool(MoreCommentTagEnum.POSTMAN_NO_RESPONSE.getTag(), false);
         String method = commentInfo.getMethod("");
         String method0 = RestfulUtil.getFirstMethod(method);
@@ -133,7 +133,7 @@ public class JavaToPostmanSavior extends AbstractSavior<Map<String, Object>> {
         }
 
         Map<String, Object> urlMap = getUrlMap(url);
-        if (CollectionUtils.isNotEmpty(queryList)) {
+        if (queryList != null && !queryList.isEmpty()) {
             urlMap.put("query", queryList);
         }
 

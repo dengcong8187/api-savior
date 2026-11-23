@@ -3,6 +3,7 @@ package cn.gudqs7.plugins.savior.reader;
 import cn.gudqs7.plugins.common.pojo.ReadOnlyMap;
 import cn.gudqs7.plugins.common.pojo.resolver.CommentInfo;
 import cn.gudqs7.plugins.common.pojo.resolver.StructureAndCommentInfo;
+import cn.gudqs7.plugins.common.util.StringTool;
 import cn.gudqs7.plugins.savior.pojo.ComplexInfo;
 import cn.gudqs7.plugins.savior.pojo.FieldCommentInfo;
 import cn.gudqs7.plugins.savior.theme.Theme;
@@ -29,7 +30,7 @@ public class Java2ComplexReader extends AbstractJsonReader<Map<String, Object>> 
     protected Object getJsonMapVal(StructureAndCommentInfo structureAndCommentInfo, Map<String, Object> data, ReadOnlyMap parentData) {
         CommentInfo commentInfo = structureAndCommentInfo.getCommentInfo();
         FieldCommentInfo fieldCommentInfo = new FieldCommentInfo();
-        fieldCommentInfo.setFieldDesc(commentInfo.getValue(""));
+        fieldCommentInfo.setFieldDesc(StringTool.removeMd(commentInfo.getValue("")));
         fieldCommentInfo.setExample(commentInfo.getExample(""));
         fieldCommentInfo.setRequired(commentInfo.isRequired(false));
 

@@ -49,7 +49,7 @@ public class PsiFieldAnnotationHolderImpl extends AbstractFieldAnnotationHolder 
                         if (StringUtils.isBlank(line)) {
                             continue;
                         }
-                        if (line.contains("@") || line.contains("#")) {
+                        if (isJavaDocTagLine(line)) {
                             String[] tagValArray = line.split(" ");
                             String tag = "";
                             String tagVal = null;
@@ -61,12 +61,15 @@ public class PsiFieldAnnotationHolderImpl extends AbstractFieldAnnotationHolder 
                             }
                             tag = tag.substring(1);
                             if (commentTagMap.containsKey(tag)) {
-                                setCommentInfoByTag(commentInfoTag, tag, tagVal);
+                                setCommentInfoByTag(commentInfoTag, tag, cleanJavaDocText(tagVal));
                             } else if (moreCommentTagMap.containsKey(tag)) {
-                                commentInfoTag.appendToTag(tag, tagVal);
+                                commentInfoTag.appendToTag(tag, cleanJavaDocText(tagVal));
                             }
                         } else {
-                            commentInfoTag.appendValue(line);
+                            String value = cleanJavaDocText(line);
+                            if (StringUtils.isNotBlank(value)) {
+                                commentInfoTag.appendValue(value);
+                            }
                         }
                     }
                 }

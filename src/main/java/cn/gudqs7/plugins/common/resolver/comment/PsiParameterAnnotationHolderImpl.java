@@ -12,6 +12,8 @@ import com.intellij.psi.PsiParameter;
 import com.intellij.psi.javadoc.PsiDocComment;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -99,10 +101,20 @@ public class PsiParameterAnnotationHolderImpl extends AbstractFieldAnnotationHol
         // 获取注释内容并清理前后空格
         String tagContent = paramInfoArray[1].trim();
 
-        // 安全拆分：支持多个空格、Tab 等空白符
-        String[] tagArray = tagContent.split("\\s+");
+        // 安全拆分：支持多个空格、Tab 等空白符; 行内 tag 内部的空格需保留
+        List<String> tagEntryList = splitCommentEntry(tagContent);
 
-        for (String tagEntry : tagArray) {
+        for (String tagEntry : tagEntryList) {
+            boolean fromInlineTag = tagEntry.startsWith("{@");
+            tagEntry = cleanJavaDocText(tagEntry);
+            if (StringUtils.isBlank(tagEntry)) {
+                continue;
+            }
+            if (fromInlineTag) {
+                // 行内 tag 的内容是正文, 即使与 tag 同名也不能当 tag 处理
+                commentInfoTag.appendValue(tagEntry, CommonConst.SPACE);
+                continue;
+            }
             String tagName = tagEntry;
             String tagVal = null;
 
@@ -122,6 +134,34 @@ public class PsiParameterAnnotationHolderImpl extends AbstractFieldAnnotationHol
                 commentInfoTag.appendValue(tagEntry, CommonConst.SPACE);
             }
         }
+    }
+
+    /**
+     * 按空白拆分成条目, 行内 tag(如 {@code submit = true})整体算一个条目
+     *
+     * @param content 注释内容
+     * @return 条目列表
+     */
+    private List<String> splitCommentEntry(String content) {
+        List<String> entryList = new ArrayList<>();
+        StringBuilder inlineTag = null;
+        for (String entry : content.trim().split("\\s+")) {
+            if (inlineTag != null) {
+                inlineTag.append(" ").append(entry);
+                if (entry.endsWith("}")) {
+                    entryList.add(inlineTag.toString());
+                    inlineTag = null;
+                }
+            } else if (entry.startsWith("{@") && !entry.endsWith("}")) {
+                inlineTag = new StringBuilder(entry);
+            } else {
+                entryList.add(entry);
+            }
+        }
+        if (inlineTag != null) {
+            entryList.add(inlineTag.toString());
+        }
+        return entryList;
     }
 
 

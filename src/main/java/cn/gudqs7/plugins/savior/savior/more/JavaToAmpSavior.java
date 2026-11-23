@@ -8,6 +8,7 @@ import cn.gudqs7.plugins.common.pojo.resolver.CommentInfo;
 import cn.gudqs7.plugins.common.pojo.resolver.StructureAndCommentInfo;
 import cn.gudqs7.plugins.common.resolver.comment.AnnotationHolder;
 import cn.gudqs7.plugins.common.util.PluginSettingHelper;
+import cn.gudqs7.plugins.common.util.StringTool;
 import cn.gudqs7.plugins.savior.pojo.ComplexInfo;
 import cn.gudqs7.plugins.savior.pojo.FieldCommentInfo;
 import cn.gudqs7.plugins.savior.reader.Java2ComplexReader;
@@ -18,7 +19,6 @@ import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiMethod;
 import lombok.SneakyThrows;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
@@ -80,7 +80,7 @@ public class JavaToAmpSavior extends AbstractSavior<Map<String, Object>> {
         String url = commentInfo.getUrl("");
         String method = commentInfo.getMethod("");
         String methodName = publicMethod.getName();
-        String interfaceName = commentInfo.getValue(methodName);
+        String interfaceName = StringTool.removeMd(commentInfo.getValue(methodName));
         String rwType = commentInfo.getSingleStr(MoreCommentTagEnum.AMP_RW.getTag(), "read");
 
         String noHostUrl = url.replace("http://", "");
@@ -380,7 +380,7 @@ public class JavaToAmpSavior extends AbstractSavior<Map<String, Object>> {
 
     private Map<String, Object> getResponseByArray(String backendName, List realValList) {
         Map<String, Object> properties = new LinkedHashMap<>(8);
-        if (CollectionUtils.isNotEmpty(realValList)) {
+        if (realValList != null && !realValList.isEmpty()) {
             Object realVal = realValList.get(0);
             if (realVal instanceof Map) {
                 Map<String, Object> map = (Map<String, Object>) realVal;

@@ -8,6 +8,7 @@ import cn.gudqs7.plugins.common.pojo.resolver.CommentInfo;
 import cn.gudqs7.plugins.common.pojo.resolver.StructureAndCommentInfo;
 import cn.gudqs7.plugins.common.resolver.comment.AnnotationHolder;
 import cn.gudqs7.plugins.common.util.JsonUtil;
+import cn.gudqs7.plugins.common.util.StringTool;
 import cn.gudqs7.plugins.common.util.PluginSettingHelper;
 import cn.gudqs7.plugins.common.util.api.HttpUtil;
 import cn.gudqs7.plugins.common.util.jetbrain.NotificationUtil;
@@ -77,7 +78,7 @@ public class JavaToOneApiSavior extends AbstractSavior<Void> {
         }
 
         String methodName = publicMethod.getName();
-        String interfaceName = commentInfo.getValue(methodName);
+        String interfaceName = StringTool.removeMd(commentInfo.getValue(methodName));
         String actionName = commentInfo.getSingleStr(MoreCommentTagEnum.AMP_ACTION_NAME.getTag(), null);
         String dataSize = commentInfo.getSingleStr(MoreCommentTagEnum.AMP_DATA_SIZE.getTag(), "2");
         String currentTag = commentInfo.getSingleStr(MoreCommentTagEnum.AMP_CURRENT_TAG.getTag(), "default");

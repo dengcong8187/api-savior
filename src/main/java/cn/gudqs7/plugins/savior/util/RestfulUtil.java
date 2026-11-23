@@ -1,7 +1,6 @@
 package cn.gudqs7.plugins.savior.util;
 
 import cn.gudqs7.plugins.savior.pojo.PostmanKvInfo;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
@@ -23,7 +22,7 @@ public class RestfulUtil {
 
     public static String getUrlQuery(List<PostmanKvInfo> queryList, Boolean onlyRequire) {
         // 生成 ? 后面参数
-        if (CollectionUtils.isNotEmpty(queryList)) {
+        if (queryList != null && !queryList.isEmpty()) {
             StringBuilder sbf = new StringBuilder("?");
             for (PostmanKvInfo postmanKvInfo : queryList) {
                 if (postmanKvInfo.isDisabled()) {
@@ -47,7 +46,7 @@ public class RestfulUtil {
 
     public static String getPostmanBulkByKvList(List<PostmanKvInfo> kvList) {
         // bulk 格式
-        if (CollectionUtils.isNotEmpty(kvList)) {
+        if (kvList != null && !kvList.isEmpty()) {
             StringBuilder sbf = new StringBuilder();
             for (PostmanKvInfo postmanKvInfo : kvList) {
                 String key = postmanKvInfo.getKey();

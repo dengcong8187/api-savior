@@ -8,7 +8,6 @@ import com.intellij.psi.PsiAnnotation;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiComment;
 import com.intellij.psi.PsiElement;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
@@ -49,7 +48,7 @@ public class PsiClassAnnotationHolderImpl extends AbstractAnnotationHolder {
                         if (StringUtils.isBlank(line)) {
                             continue;
                         }
-                        if (line.contains("@") || line.contains("#")) {
+                        if (isJavaDocTagLine(line)) {
                             String[] tagValArray = line.split(" ");
                             String tag = "";
                             String tagVal = null;
@@ -66,13 +65,13 @@ public class PsiClassAnnotationHolderImpl extends AbstractAnnotationHolder {
                                         commentInfoTag.setImportant(getBooleanVal(tagVal));
                                         break;
                                     case NOTES:
-                                        commentInfoTag.setNotes(tagVal);
+                                        commentInfoTag.setNotes(cleanJavaDocText(tagVal));
                                         break;
                                     case TAGS:
                                         commentInfoTag.setTags(tagVal);
                                         break;
                                     case DESCRIPTION:
-                                        commentInfoTag.appendValue(tagVal);
+                                        commentInfoTag.appendValue(cleanJavaDocText(tagVal));
                                         break;
                                     case HIDDEN:
                                         commentInfoTag.setHidden(getBooleanVal(tagVal));
@@ -81,10 +80,13 @@ public class PsiClassAnnotationHolderImpl extends AbstractAnnotationHolder {
                                         break;
                                 }
                             } else if (moreCommentTagMap.containsKey(tag)) {
-                                commentInfoTag.appendToTag(tag, tagVal);
+                                commentInfoTag.appendToTag(tag, cleanJavaDocText(tagVal));
                             }
                         } else {
-                            commentInfoTag.appendValue(line);
+                            String value = cleanJavaDocText(line);
+                            if (StringUtils.isNotBlank(value)) {
+                                commentInfoTag.appendValue(value);
+                            }
                         }
                     }
                 }
@@ -106,7 +108,7 @@ public class PsiClassAnnotationHolderImpl extends AbstractAnnotationHolder {
             commentInfo.setNotes(description);
             List<String> tagsList = getAnnotationListValueByQname(QNAME_OF_API, CommentTagEnum.TAGS.getTag());
             String tags = "";
-            if (CollectionUtils.isNotEmpty(tagsList)) {
+            if (tagsList != null && !tagsList.isEmpty()) {
                 tags = tagsList.get(0);
             }
             commentInfo.setTags(tags);

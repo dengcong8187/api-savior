@@ -5,7 +5,6 @@ import cn.gudqs7.plugins.common.util.JsonUtil;
 import cn.gudqs7.plugins.common.util.api.HttpUtil;
 import lombok.SneakyThrows;
 import org.apache.commons.codec.net.URLCodec;
-import org.apache.commons.collections.CollectionUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
@@ -80,7 +79,7 @@ public abstract class AbstractGithubErrorReportSubmitter extends AbstractErrorRe
         System.out.println("searchIssue res :: " + result);
         Map map = JsonUtil.fromJson(result, Map.class);
         List<Map<String, Object>> items = (List<Map<String, Object>>) map.get("items");
-        if (CollectionUtils.isNotEmpty(items)) {
+        if (items != null && !items.isEmpty()) {
             Map<String, Object> item0 = items.get(0);
             Object number = item0.get("number");
             if (number != null) {

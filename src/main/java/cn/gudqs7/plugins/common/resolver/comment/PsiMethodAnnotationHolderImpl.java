@@ -14,7 +14,6 @@ import cn.gudqs7.plugins.common.util.jetbrain.ExceptionUtil;
 import cn.gudqs7.plugins.common.util.structure.PsiAnnotationUtil;
 import cn.gudqs7.plugins.common.util.structure.PsiTypeUtil;
 import com.intellij.psi.*;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
@@ -54,7 +53,7 @@ public class PsiMethodAnnotationHolderImpl extends AbstractAnnotationHolder {
                         if (StringUtils.isBlank(line)) {
                             continue;
                         }
-                        if (line.contains("@") || line.contains("#")) {
+                        if (isJavaDocTagLine(line)) {
                             if (line.startsWith("@code") || line.startsWith("#code")) {
                                 // remove @code itself
                                 line = line.substring(5).trim();
@@ -90,16 +89,19 @@ public class PsiMethodAnnotationHolderImpl extends AbstractAnnotationHolder {
                                         commentInfoTag.setImportant(getBooleanVal(tagVal));
                                         break;
                                     case NOTES:
-                                        commentInfoTag.appendNotes(tagVal);
+                                        commentInfoTag.appendNotes(cleanJavaDocText(tagVal));
                                         break;
                                     default:
                                         break;
                                 }
                             } else if (moreCommentTagMap.containsKey(tag)) {
-                                commentInfoTag.appendToTag(tag, tagVal);
+                                commentInfoTag.appendToTag(tag, cleanJavaDocText(tagVal));
                             }
                         } else {
-                            commentInfoTag.appendValue(line);
+                            String value = cleanJavaDocText(line);
+                            if (StringUtils.isNotBlank(value)) {
+                                commentInfoTag.appendValue(value);
+                            }
                         }
                     }
                 }
@@ -177,7 +179,7 @@ public class PsiMethodAnnotationHolderImpl extends AbstractAnnotationHolder {
     }
 
     private void addRequestTagInfo(CommentInfo commentInfo, List<String> requestParameters, String tagKey) {
-        if (CollectionUtils.isNotEmpty(requestParameters)) {
+        if (requestParameters != null && !requestParameters.isEmpty()) {
             Set<String> paramNameSet = new HashSet<>(8);
             PsiParameterList parameterList = psiMethod.getParameterList();
             if (!parameterList.isEmpty()) {
@@ -208,17 +210,17 @@ public class PsiMethodAnnotationHolderImpl extends AbstractAnnotationHolder {
         if (hasMappingAnnotation) {
             if (hasAnnotation(QNAME_OF_MAPPING)) {
                 List<String> path = getAnnotationListValueByQname(QNAME_OF_MAPPING, "value");
-                if (CollectionUtils.isEmpty(path)) {
+                if (path == null || path.isEmpty()) {
                     path = getAnnotationListValueByQname(QNAME_OF_MAPPING, "path");
                 }
                 String path0 = "";
-                if (CollectionUtils.isNotEmpty(path)) {
+                if (path != null && !path.isEmpty()) {
                     path0 = path.get(0);
                 }
                 commentInfo.setUrl(path0);
                 String method;
                 List<String> methodList = getAnnotationListValueByQname(QNAME_OF_MAPPING, "method");
-                if (CollectionUtils.isEmpty(methodList)) {
+                if (methodList == null || methodList.isEmpty()) {
                     method = "GET/POST/PUT/DELETE";
                 } else {
                     method = String.join("/", methodList);
@@ -239,10 +241,10 @@ public class PsiMethodAnnotationHolderImpl extends AbstractAnnotationHolder {
             PsiAnnotation psiAnnotation = containingClass.getAnnotation(QNAME_OF_MAPPING);
             if (psiAnnotation != null) {
                 List<String> pathList = PsiAnnotationUtil.getAnnotationListValue(psiAnnotation, "value", null);
-                if (CollectionUtils.isEmpty(pathList)) {
+                if (pathList == null || pathList.isEmpty()) {
                     pathList = PsiAnnotationUtil.getAnnotationListValue(psiAnnotation, "path", null);
                 }
-                if (CollectionUtils.isNotEmpty(pathList)) {
+                if (pathList != null && !pathList.isEmpty()) {
                     controllerUrl = pathList.get(0);
                 }
                 if (controllerUrl.startsWith("/")) {
@@ -305,11 +307,11 @@ public class PsiMethodAnnotationHolderImpl extends AbstractAnnotationHolder {
     private void dealHttpMethod(CommentInfo commentInfo, String qnameOfXxxMapping, String post) {
         if (hasAnnotation(qnameOfXxxMapping)) {
             List<String> path = getAnnotationListValueByQname(qnameOfXxxMapping, "value");
-            if (CollectionUtils.isEmpty(path)) {
+            if (path == null || path.isEmpty()) {
                 path = getAnnotationListValueByQname(qnameOfXxxMapping, "path");
             }
             String path0 = "";
-            if (CollectionUtils.isNotEmpty(path)) {
+            if (path != null && !path.isEmpty()) {
                 path0 = path.get(0);
             }
             commentInfo.setUrl(path0);

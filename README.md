@@ -94,7 +94,7 @@ default.notUsingRandom=true
 | default.notUsingRandom |  bool  |            生成数据时是否生成随机数据            |
 |        dir.root        | String | 生成文档所在根目录, 基于IDEA项目根目录下相对路径 |
 
-> 完整的配置项写在代码里了，可以阅读[PluginSettingEnum](https://github.com/gudqs7-idea-plugins/api-savior/blob/master/src/main/java/cn/gudqs7/plugins/common/enums/PluginSettingEnum.java)，相信你可以很轻松的理解它。
+> 完整的 38 个配置项及说明见 [docs/config.md](docs/config.md)；源码定义在 [PluginSettingEnum](https://github.com/gudqs7-idea-plugins/api-savior/blob/master/src/main/java/cn/gudqs7/plugins/common/enums/PluginSettingEnum.java)。
 
 最后，重新生成文档，看看文档内容是不是符合你的配置要求。
 
@@ -113,6 +113,12 @@ default.notUsingRandom=true
 > 欢迎大家提问，欢迎大家一起完善它！
 
 **另外，我接入了 IDEA 的错误处理组件，因此当发现插件报错提示时，按照 IDEA 提示，可查看错误信息，并一键上报给我（即自动生成一个 Issue）**
+
+## 通过查看参考手册了解细节
+
+- [注释与注解语法](docs/annotation-syntax.md) —— Javadoc tag 全集、注解支持矩阵、如何隐藏字段或接口
+- [配置项](docs/config.md) —— `docer-config.properties` 全量配置项
+- [常见问题排查](docs/faq.md) —— 生成结果不符合预期时先看这里
 
 ## 通过查看 Wiki 来获取更多说明
 

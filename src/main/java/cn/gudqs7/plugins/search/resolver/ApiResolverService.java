@@ -3,6 +3,7 @@ package cn.gudqs7.plugins.search.resolver;
 import cn.gudqs7.plugins.common.enums.HttpMethod;
 import cn.gudqs7.plugins.common.pojo.resolver.CommentInfo;
 import cn.gudqs7.plugins.common.resolver.comment.AnnotationHolder;
+import cn.gudqs7.plugins.common.util.StringTool;
 import cn.gudqs7.plugins.common.util.jetbrain.ExceptionUtil;
 import cn.gudqs7.plugins.common.util.structure.PsiAnnotationUtil;
 import cn.gudqs7.plugins.search.index.ApiIndexSnapshot;
@@ -38,7 +39,6 @@ import com.intellij.psi.stubs.StubIndexKey;
 import com.intellij.psi.util.PsiModificationTracker;
 import com.intellij.util.concurrency.AppExecutorUtil;
 import lombok.Getter;
-import org.apache.commons.collections.CollectionUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -545,9 +545,9 @@ public final class ApiResolverService {
                 // 获取 params 信息, 先从方法的注解取, 取不到则尝试类的注解
                 String param = "";
                 List<String> methodParams = methodPathInfo.getParams();
-                if (CollectionUtils.isNotEmpty(methodParams)) {
+                if (methodParams != null && !methodParams.isEmpty()) {
                     param = "?" + String.join("&", methodParams);
-                } else if (CollectionUtils.isNotEmpty(classParams)) {
+                } else if (classParams != null && !classParams.isEmpty()) {
                     param = "?" + String.join("&", classParams);
                 }
                 String fullPath = classPathPrefix + methodPath + param;
@@ -572,10 +572,10 @@ public final class ApiResolverService {
             HttpMethod httpMethod = annotatedMethod;
             if (httpMethod == HttpMethod.ALL) {
                 List<String> methodList = annotationInfo.getMethod();
-                httpMethod = CollectionUtils.isNotEmpty(methodList) ? HttpMethod.of(methodList.get(0)) : HttpMethod.ALL;
+                httpMethod = (methodList != null && !methodList.isEmpty()) ? HttpMethod.of(methodList.get(0)) : HttpMethod.ALL;
             }
             CommentInfo commentInfo = AnnotationHolder.getPsiMethodHolder(psiMethod).getCommentInfo();
-            String description = commentInfo.getValue("");
+            String description = StringTool.removeMd(commentInfo.getValue(""));
             String location = psiClass.getName() + "#" + psiMethod.getName();
             List<String> params = annotationInfo.getParams();
             for (String methodPath : annotationInfo.getValueOrPath()) {

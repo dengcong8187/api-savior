@@ -95,3 +95,9 @@ fabric.properties
 
 ## 忽略java版本控制文件
 /.java-version
+
+# 忽略mimocode文件夹
+/.mimocode/
+
+# 忽略claude文件夹
+/.claude/

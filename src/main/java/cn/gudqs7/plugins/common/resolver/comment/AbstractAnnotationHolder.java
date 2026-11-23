@@ -10,6 +10,8 @@ import com.intellij.psi.PsiAnnotation;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 注解/注释获取-基类
@@ -18,6 +20,31 @@ import java.util.List;
  * @date 2022/5/27
  */
 public abstract class AbstractAnnotationHolder implements AnnotationHolder {
+
+    /**
+     * javadoc 行内 tag, 如 {@code xxx}、{@link com.foo.Bar}、{@literal <T>}
+     */
+    private static final Pattern JAVA_DOC_INLINE_TAG = Pattern.compile("\\{@(code|literal|value|link|linkplain)\\s*([^{}]*)}");
+
+    /**
+     * 行内 tag 中的包名前缀, 如 {@link com.foo.Bar} 中的 com.foo.
+     */
+    private static final Pattern JAVA_DOC_LEADING_PACKAGE = Pattern.compile("^(?:[A-Za-z_$][\\w$]*\\.)+");
+
+    /**
+     * javadoc 段落标记, 文档本身按行分段, 故转成空格避免两段文字粘连
+     */
+    private static final Pattern JAVA_DOC_PARAGRAPH_TAG = Pattern.compile("(?i)</?p\\s*/?>");
+
+    /**
+     * 连续空白, 用于合并移除段落标记后多出来的空格
+     */
+    private static final Pattern MULTI_BLANK = Pattern.compile("[ \\t]{2,}");
+
+    /**
+     * Markdown 行内代码标记, javadoc 的 code / literal 用它包起来才能渲染成代码
+     */
+    private static final String JAVA_DOC_CODE_WRAP = "`";
 
     @Override
     public CommentInfo getCommentInfo() {
@@ -202,6 +229,59 @@ public abstract class AbstractAnnotationHolder implements AnnotationHolder {
 
     protected String removeJavaDocPrefix(String line) {
         return line.replaceFirst("\\*", "").trim();
+    }
+
+    /**
+     * 是否为 tag 行, 只有行首的 @/# 才表示 tag;
+     * 行内的 {@code xxx} 是 javadoc 行内 tag, 属于正文, 不能当 tag 处理
+     *
+     * @param line 已去掉注释前缀的单行文本
+     * @return true: tag 行 false: 正文行
+     */
+    protected boolean isJavaDocTagLine(String line) {
+        return line.startsWith("@") || line.startsWith("#");
+    }
+
+    /**
+     * 清理正文中的 javadoc 语法, 转成 Markdown 文本
+     * <p>
+     * {@code xxx} / {@literal xxx} 转成行内代码; {@link Xxx} / {@linkplain Xxx} 保留链接文字或去包名的类名;
+     * 段落标记 &lt;p&gt; 因文档以换行分段, 转成空格
+     * <p>
+     * Postman / Amp / OneApi / 示例值等非 Markdown 场景请用 StringTool.removeMd 去掉行内代码标记
+     *
+     * @param text 正文
+     * @return 清理后的正文
+     */
+    protected String cleanJavaDocText(String text) {
+        if (StringUtils.isBlank(text)) {
+            return text;
+        }
+        Matcher matcher = JAVA_DOC_INLINE_TAG.matcher(text);
+        StringBuffer buffer = new StringBuffer();
+        while (matcher.find()) {
+            String inlineTagVal = resolveJavaDocInlineTag(matcher.group(1), matcher.group(2));
+            matcher.appendReplacement(buffer, Matcher.quoteReplacement(inlineTagVal));
+        }
+        matcher.appendTail(buffer);
+        String result = JAVA_DOC_PARAGRAPH_TAG.matcher(buffer.toString()).replaceAll(" ");
+        return MULTI_BLANK.matcher(result).replaceAll(" ").trim();
+    }
+
+    private String resolveJavaDocInlineTag(String tagName, String tagContent) {
+        String content = tagContent.trim();
+        if ("link".equals(tagName) || "linkplain".equals(tagName)) {
+            // {@link 类#成员 展示文字}: 优先取展示文字
+            int indexOfSpace = content.indexOf(' ');
+            if (indexOfSpace > 0) {
+                return content.substring(indexOfSpace + 1).trim();
+            }
+            return JAVA_DOC_LEADING_PACKAGE.matcher(content).replaceFirst("");
+        }
+        if ("value".equals(tagName)) {
+            return content;
+        }
+        return JAVA_DOC_CODE_WRAP + content + JAVA_DOC_CODE_WRAP;
     }
 
 }

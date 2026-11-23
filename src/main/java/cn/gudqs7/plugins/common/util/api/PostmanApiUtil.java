@@ -2,7 +2,6 @@ package cn.gudqs7.plugins.common.util.api;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import org.apache.commons.collections.CollectionUtils;
 
 import java.util.HashMap;
 import java.util.List;
@@ -35,7 +34,7 @@ public class PostmanApiUtil {
         Map map = gson.fromJson(allCollectionRes, Map.class);
         List<Map<String, Object>> collections = (List<Map<String, Object>>) map.get("collections");
         String collectionUid = null;
-        if (CollectionUtils.isNotEmpty(collections)) {
+        if (collections != null && !collections.isEmpty()) {
             for (Map<String, Object> collection : collections) {
                 Object collName = collection.get("name");
                 if (collName != null) {

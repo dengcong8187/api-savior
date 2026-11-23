@@ -49,13 +49,10 @@ public class PsiReturnTypeAnnotationHolderImpl extends AbstractAnnotationHolder 
                             if (StringUtils.isBlank(line)) {
                                 continue;
                             }
-                            if (line.contains("@")) {
-                                String atParam = "@return";
-                                if (line.startsWith(atParam)) {
-                                    line = line.substring(atParam.length()).trim();
-                                    commentInfoTag.setValue(line);
-                                    break;
-                                }
+                            if (line.startsWith("@return")) {
+                                line = line.substring("@return".length()).trim();
+                                commentInfoTag.setValue(cleanJavaDocText(line));
+                                break;
                             }
 
                         }

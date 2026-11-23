@@ -73,7 +73,7 @@ public class PackageInfoUtil {
                     if (StringUtils.isBlank(line)) {
                         continue;
                     }
-                    if (line.contains("@") || line.contains("#")) {
+                    if (line.startsWith("@") || line.startsWith("#")) {
                         String[] tagValArray = line.split(" ");
                         String tag = "";
                         String tagVal = null;

@@ -14,7 +14,6 @@ import com.intellij.openapi.vfs.VirtualFileManager;
 import com.intellij.psi.*;
 import com.intellij.psi.impl.compiled.ClsClassImpl;
 import com.intellij.psi.impl.source.PsiClassReferenceType;
-import org.apache.commons.collections.CollectionUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -469,10 +468,10 @@ public class StructureAndCommentResolver implements IStructureAndCommentResolver
         String fieldKey = fieldPrefix + fieldName;
         List<String> hiddenKeys = ResolverContextHolder.getData(ResolverContextHolder.HIDDEN_KEYS);
         List<String> onlyKeys = ResolverContextHolder.getData(ResolverContextHolder.ONLY_KEYS);
-        if (CollectionUtils.isNotEmpty(hiddenKeys)) {
+        if (hiddenKeys != null && !hiddenKeys.isEmpty()) {
             return hiddenKeys.contains(fieldKey);
         }
-        if (CollectionUtils.isNotEmpty(onlyKeys)) {
+        if (onlyKeys != null && !onlyKeys.isEmpty()) {
             return !onlyKeys.contains(fieldKey);
         }
         return false;

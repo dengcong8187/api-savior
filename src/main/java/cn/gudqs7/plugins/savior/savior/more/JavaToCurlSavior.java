@@ -12,7 +12,6 @@ import cn.gudqs7.plugins.savior.theme.Theme;
 import cn.gudqs7.plugins.savior.util.RestfulUtil;
 import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiMethod;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.HashMap;
@@ -113,7 +112,7 @@ public class JavaToCurlSavior extends AbstractSavior<String> {
     }
 
     private String getStrByKvList(List<PostmanKvInfo> kvList, String prefix, Boolean onlyRequire) {
-        if (CollectionUtils.isNotEmpty(kvList)) {
+        if (kvList != null && !kvList.isEmpty()) {
             StringBuilder sbf = new StringBuilder();
             for (PostmanKvInfo postmanKvInfo : kvList) {
                 if (postmanKvInfo.isDisabled()) {

@@ -104,6 +104,12 @@ PsiClass/PsiMethod（IDEA PSI 元素）
 
 用户可在项目中放置 `docer-config.properties` 文件自定义生成行为，所有配置项定义在 `PluginSettingEnum.java`。常用配置如 `default.ip`、`default.url`、`dir.root` 等。
 
+## 用户文档
+
+面向用户的参考手册在 `docs/`：`annotation-syntax.md`（注释与注解语法、tag 全集、注解支持矩阵、hidden 各类入口）、`config.md`（`docer-config.properties` 全量配置项）、`faq.md`（现象→原因→解决的排查手册）。
+
+改动 `common/resolver/comment/` 的解析逻辑、`CommentTagEnum` / `MoreCommentTagEnum` 的 tag、或 `PluginSettingEnum` 的配置项时，必须同步更新 `docs/` 对应文档 —— 这是仓库内唯一的用户参考手册，Wiki 只放教程与截图，不在那里维护语法和配置清单。
+
 ## 插件注册
 
 `src/main/resources/META-INF/plugin.xml` 定义了所有 Action、Extension 和快捷键。菜单项分两组：

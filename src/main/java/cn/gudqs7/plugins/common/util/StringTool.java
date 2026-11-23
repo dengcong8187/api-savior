@@ -33,6 +33,19 @@ public class StringTool {
     }
 
     /**
+     * 去掉行内代码标记, 供 Postman / Amp / OneApi / 示例值等非 Markdown 场景使用
+     *
+     * @param source 字符串
+     * @return 纯文本
+     */
+    public static String removeMd(String source) {
+        if (source == null) {
+            return null;
+        }
+        return source.replace("`", "");
+    }
+
+    /**
      * 将字符串中正则表达式的的关键字进行转义
      * @param source 字符串
      * @return 转义后的字符串
