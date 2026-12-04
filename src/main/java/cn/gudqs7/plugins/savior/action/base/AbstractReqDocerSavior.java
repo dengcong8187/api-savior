@@ -41,7 +41,7 @@ public abstract class AbstractReqDocerSavior extends AbstractOnRightClickSavior 
 
     public AbstractReqDocerSavior(Theme theme) {
         this.java2JsonReader = new Java2MapReader(theme);
-        this.java2ApiReader = new Java2ApiReader();
+        this.java2ApiReader = new Java2ApiReader(theme);
         this.java2BulkReader = new Java2BulkReader(theme);
         structureAndCommentResolver = new StructureAndCommentResolver();
     }

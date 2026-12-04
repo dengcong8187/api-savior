@@ -31,7 +31,7 @@ public abstract class AbstractSavior<T> extends BaseSavior {
     public AbstractSavior(Theme theme) {
         super(theme);
         java2JsonReader = new Java2MapReader(theme);
-        java2ApiReader = new Java2ApiReader();
+        java2ApiReader = new Java2ApiReader(theme);
         structureAndCommentResolver = new StructureAndCommentResolver();
     }
 

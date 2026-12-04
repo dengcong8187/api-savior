@@ -9,6 +9,7 @@ import cn.gudqs7.plugins.common.util.IndexIncrementUtil;
 import cn.gudqs7.plugins.common.util.StringTool;
 import cn.gudqs7.plugins.savior.pojo.FieldLevelInfo;
 import cn.gudqs7.plugins.savior.pojo.FieldMemoInfo;
+import cn.gudqs7.plugins.savior.theme.Theme;
 import com.intellij.psi.PsiClass;
 import org.apache.commons.lang3.StringUtils;
 
@@ -20,15 +21,51 @@ import java.util.*;
  */
 public class Java2ApiReader extends AbstractReader<FieldMemoInfo, Map<String, List<FieldLevelInfo>>> {
 
+    private static final String LEVEL_MAP = "levelMap";
+    private static final String LEVEL_OFFSET_MAP = "levelOffsetMap";
+
+    private final Theme theme;
+
+    public Java2ApiReader(Theme theme) {
+        this.theme = theme;
+    }
+
     @Override
     protected void beforeRead(StructureAndCommentInfo structureAndCommentInfo, Map<String, Object> data) {
         Map<String, List<FieldLevelInfo>> levelMap = new TreeMap<>(Comparator.comparingInt(Integer::parseInt));
-        data.put("levelMap", levelMap);
+        data.put(LEVEL_MAP, levelMap);
+        Map<StructureAndCommentInfo, Integer> levelOffsetMap = new IdentityHashMap<>();
+        collectLevelOffset(structureAndCommentInfo, 0, levelOffsetMap);
+        data.put(LEVEL_OFFSET_MAP, levelOffsetMap);
+    }
+
+    /**
+     * 记录每个节点需要上移的层级数: 被打散的方法参数会被去掉, 其子字段提升到与该参数同级
+     * 单个参数时层级为 0(表格本就不展示该参数), 子字段无需上移
+     */
+    private void collectLevelOffset(StructureAndCommentInfo structureAndCommentInfo, int offset, Map<StructureAndCommentInfo, Integer> levelOffsetMap) {
+        if (structureAndCommentInfo == null) {
+            return;
+        }
+        levelOffsetMap.put(structureAndCommentInfo, offset);
+        int childOffset = offset;
+        Integer level = structureAndCommentInfo.getLevel();
+        if (level != null && level > 0 && isBreakUpParam(structureAndCommentInfo)) {
+            childOffset = offset + 1;
+        }
+        for (StructureAndCommentInfo child : structureAndCommentInfo.getChildren().values()) {
+            collectLevelOffset(child, childOffset, levelOffsetMap);
+        }
+    }
+
+    private boolean isBreakUpParam(StructureAndCommentInfo structureAndCommentInfo) {
+        return StructureType.PSI_PARAM.getType().equals(structureAndCommentInfo.getType())
+                && theme.isBreakUpParam(structureAndCommentInfo);
     }
 
     @Override
     protected Map<String, List<FieldLevelInfo>> afterRead(StructureAndCommentInfo structureAndCommentInfo, Map<String, Object> data) {
-        return getFromData(data, "levelMap");
+        return getFromData(data, LEVEL_MAP);
     }
 
     @Override
@@ -106,6 +143,10 @@ public class Java2ApiReader extends AbstractReader<FieldMemoInfo, Map<String, Li
 
     @Override
     protected FieldMemoInfo readLeaf(StructureAndCommentInfo structureAndCommentInfo, Map<String, Object> data, ReadOnlyMap parentData) {
+        if (isBreakUpParam(structureAndCommentInfo)) {
+            // 该参数已打散到外层, 不再单独成行, 其子字段在下方循环中处理
+            return null;
+        }
         String fieldName = structureAndCommentInfo.getFieldName();
         CommentInfo commentInfo = structureAndCommentInfo.getCommentInfo();
         if (commentInfo != null) {
@@ -126,7 +167,7 @@ public class Java2ApiReader extends AbstractReader<FieldMemoInfo, Map<String, Li
             if (StringUtils.isNotBlank(fieldTypeName)) {
                 fieldTypeName = StringTool.replaceMd(fieldTypeName);
             }
-            Integer level = structureAndCommentInfo.getLevel();
+            int level = getDisplayLevel(structureAndCommentInfo, data);
 
             int index = IndexIncrementUtil.getIndex();
             FieldMemoInfo fieldMemoInfo = new FieldMemoInfo();
@@ -151,6 +192,16 @@ public class Java2ApiReader extends AbstractReader<FieldMemoInfo, Map<String, Li
     @Override
     protected Map<String, List<FieldLevelInfo>> handleReturnNull() {
         return new HashMap<>(2);
+    }
+
+    private int getDisplayLevel(StructureAndCommentInfo structureAndCommentInfo, Map<String, Object> data) {
+        Map<StructureAndCommentInfo, Integer> levelOffsetMap = getFromData(data, LEVEL_OFFSET_MAP, Collections.emptyMap());
+        Integer level = structureAndCommentInfo.getLevel();
+        if (level == null) {
+            level = 1;
+        }
+        Integer offset = levelOffsetMap.get(structureAndCommentInfo);
+        return offset == null ? level : level - offset;
     }
 
     private String getLevelStr(int level) {

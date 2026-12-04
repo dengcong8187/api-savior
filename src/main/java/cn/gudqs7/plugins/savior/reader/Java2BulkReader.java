@@ -14,6 +14,7 @@ import cn.gudqs7.plugins.savior.theme.Theme;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -71,43 +72,81 @@ public class Java2BulkReader extends AbstractJsonReader<List<PostmanKvInfo>> {
             }
         } else if (value instanceof List) {
             List list = (List) value;
+            if (handleSimpleList(kvList, prefix, key, list)) {
+                return;
+            }
             for (int i = 0; i < list.size(); i++) {
                 Object obj = list.get(i);
                 handleKeyValue(prefix, kvList, key + "[" + i + "]", obj);
             }
         } else if (value instanceof Object[]) {
-            Object[] list = (Object[]) value;
-            for (int i = 0; i < list.length; i++) {
-                Object obj = list[i];
-                handleKeyValue(prefix, kvList, key + "[" + i + "]", obj);
+            Object[] array = (Object[]) value;
+            if (handleSimpleList(kvList, prefix, key, Arrays.asList(array))) {
+                return;
+            }
+            for (int i = 0; i < array.length; i++) {
+                handleKeyValue(prefix, kvList, key + "[" + i + "]", array[i]);
             }
         } else {
             if (value instanceof StructureAndCommentInfo) {
-                StructureAndCommentInfo structureAndCommentInfo = (StructureAndCommentInfo) value;
-                Integer fieldTypeCode = structureAndCommentInfo.getFieldTypeCode();
-                String originalFieldType = structureAndCommentInfo.getOriginalFieldType();
-                CommentInfo commentInfo = structureAndCommentInfo.getCommentInfo();
-                String desc = "";
-                String example = FINAL_DEFAULT_OBJECT_EXAMPLE;
-                boolean required = false;
-                if (commentInfo != null) {
-                    desc = StringTool.removeMd(commentInfo.getValue(desc));
-                    desc = desc.replaceAll(CommonConst.BREAK_LINE, "\n");
-                    Object exampleVal = getBaseExampleVal(structureAndCommentInfo);
-                    if (exampleVal != null) {
-                        example = String.valueOf(exampleVal);
-                    }
-                    required = commentInfo.isRequired(false);
-                }
-                if (FieldType.FILE.getType().equals(fieldTypeCode)) {
-                    kvList.add(kvFile(prefix + key, example, desc, !required));
-                } else {
-                    kvList.add(kv(prefix + key, example, desc, !required));
-                }
+                kvList.add(getLeafKv(prefix + key, (StructureAndCommentInfo) value));
             } else if (value == null || value.getClass() == Object.class) {
                 kvList.add(kv(prefix + key, FINAL_DEFAULT_OBJECT_EXAMPLE, "", true));
             }
         }
+    }
+
+    /**
+     * 元素均为普通类型的集合, 合并为一个逗号拼接的参数, 如 voucherStatusList=1,2
+     * 元素为对象/文件/嵌套集合时无法用逗号表达, 返回 false 由调用方按索引展开
+     */
+    private boolean handleSimpleList(List<PostmanKvInfo> kvList, String prefix, String key, List list) {
+        if (list.isEmpty()) {
+            return false;
+        }
+        List<String> valueList = new ArrayList<>(list.size());
+        PostmanKvInfo firstKv = null;
+        for (Object obj : list) {
+            if (!(obj instanceof StructureAndCommentInfo)) {
+                return false;
+            }
+            StructureAndCommentInfo structureAndCommentInfo = (StructureAndCommentInfo) obj;
+            // 容器嵌套超过一层时, 元素本身还是容器, 无法拼接
+            if (!structureAndCommentInfo.isLeaf() || structureAndCommentInfo.getContainerTypeCodes().size() > 1) {
+                return false;
+            }
+            PostmanKvInfo leafKv = getLeafKv(prefix + key, structureAndCommentInfo);
+            if (StringUtils.isNotBlank(leafKv.getSrc())) {
+                return false;
+            }
+            valueList.add(leafKv.getValue());
+            if (firstKv == null) {
+                firstKv = leafKv;
+            }
+        }
+        kvList.add(kv(prefix + key, String.join(",", valueList), firstKv.getDescription(), firstKv.isDisabled()));
+        return true;
+    }
+
+    private PostmanKvInfo getLeafKv(String key, StructureAndCommentInfo structureAndCommentInfo) {
+        Integer fieldTypeCode = structureAndCommentInfo.getFieldTypeCode();
+        CommentInfo commentInfo = structureAndCommentInfo.getCommentInfo();
+        String desc = "";
+        String example = FINAL_DEFAULT_OBJECT_EXAMPLE;
+        boolean required = false;
+        if (commentInfo != null) {
+            desc = StringTool.removeMd(commentInfo.getValue(desc));
+            desc = desc.replaceAll(CommonConst.BREAK_LINE, "\n");
+            Object exampleVal = getBaseExampleVal(structureAndCommentInfo);
+            if (exampleVal != null) {
+                example = String.valueOf(exampleVal);
+            }
+            required = commentInfo.isRequired(false);
+        }
+        if (FieldType.FILE.getType().equals(fieldTypeCode)) {
+            return kvFile(key, example, desc, !required);
+        }
+        return kv(key, example, desc, !required);
     }
 
     private PostmanKvInfo kv(String key, String value, String desc, boolean disabled) {

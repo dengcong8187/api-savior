@@ -112,15 +112,27 @@ public class RestfulTheme implements Theme {
 
     @Override
     public boolean handleParameter(StructureAndCommentInfo structureAndCommentInfo, Map<String, Object> map, String fieldName) {
+        if (isBreakUpParam(structureAndCommentInfo)) {
+            return true;
+        }
         if (structureAndCommentInfo.getCommentInfo() != null) {
             AnnotationHolder parent = structureAndCommentInfo.getCommentInfo().getParent();
             boolean hasAnnotation = parent.hasAnnotation(AnnotationHolder.QNAME_OF_REQUEST_BODY);
             if (hasAnnotation) {
                 map.put(MapKeyConstant.HAS_REQUEST_BODY, fieldName);
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean isBreakUpParam(StructureAndCommentInfo structureAndCommentInfo) {
+        if (structureAndCommentInfo.getCommentInfo() != null) {
+            AnnotationHolder parent = structureAndCommentInfo.getCommentInfo().getParent();
+            if (parent.hasAnnotation(AnnotationHolder.QNAME_OF_REQUEST_BODY)) {
                 return false;
             }
         }
-        // 只要包含多个子节点都需要打散
         return FieldType.POJO.getType().equals(structureAndCommentInfo.getFieldTypeCode());
     }
 

@@ -101,6 +101,17 @@ public interface Theme {
     }
 
     /**
+     * 方法参数是否会被打散到外层(与 {@link #handleParameter} 的判断保持一致)
+     * 参数说明表格据此把被打散的对象参数去掉, 其子字段提升到与普通参数同级
+     *
+     * @param structureAndCommentInfo 结构+注释信息
+     * @return 是否打散
+     */
+    default boolean isBreakUpParam(StructureAndCommentInfo structureAndCommentInfo) {
+        return false;
+    }
+
+    /**
      * 收集参数/返回值等数据的后置处理
      *
      * @param dataByStr                     最终数据map
